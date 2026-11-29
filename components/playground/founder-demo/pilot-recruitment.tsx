@@ -23,18 +23,7 @@ type ProspectFilter = (typeof filters)[number]["id"]
 
 export function PilotRecruitment() {
   const requested = useSearchParams().get("candidate")
-  return <PilotWorkspace key={requested} requested={requested} />
-}
-
-function PilotWorkspace({ requested }: { requested: string | null }) {
-  const [view, setView] = useState<"search" | "directory">(requested ? "directory" : "search")
-  return (
-    <>
-
-      <FilterButtons label="Recruitment view" options={[{ id: "search", label: "Sherlock search" }, { id: "directory", label: "Pilot pipeline" }]} active={view} select={setView} />
-      {view === "search" ? <SherlockRecruitment /> : <PilotDirectory requested={requested} />}
-    </>
-  )
+  return requested ? <PilotDirectory key={requested} requested={requested} /> : <SherlockRecruitment />
 }
 
 function PilotDirectory({ requested }: { requested: string | null }) {

@@ -78,3 +78,6 @@
   .chatHead, .composer, .windowBar, .instrument, .searchHistory { flex: none; }
   .transcript, .matchArea { flex: 1; min-height: 0; max-height: none; overflow-y: auto; }
 }
+
+.transcript, .matchArea, .instrument { scrollbar-width: none; }
+.transcript::-webkit-scrollbar, .matchArea::-webkit-scrollbar, .instrument::-webkit-scrollbar { display: none; }
