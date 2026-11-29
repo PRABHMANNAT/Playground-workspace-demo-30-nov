@@ -44,7 +44,6 @@ export function AuthPreview({ mode, initialWorkspace, returnPath, signedInWorksp
           <section className={styles.content} aria-labelledby="auth-title">
             <div className={styles.identity}><PlaygroundBrand href="/" /></div>
             <h1 id="auth-title">{signup ? "Try the demo" : "Sign in"}</h1>
-            <p className={styles.description}>Use demo credentials.</p>
             <fieldset className={styles.workspace}>
               <legend className="sr-only">Workspace</legend>
               <div className={styles.workspaceOptions}>
