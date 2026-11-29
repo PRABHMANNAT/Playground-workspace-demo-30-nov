@@ -8,6 +8,7 @@ import { PersonAvatar } from "@/components/playground/person-avatar"
 import { pilotStages, productMetrics, stageFor, type PilotStage } from "@/lib/playground/founder-demo"
 import { audiences, candidates, type CandidateId } from "@/lib/playground/founder-demo-fixtures"
 import { founderDemoRoutes as routes } from "@/lib/playground/routes"
+import { SherlockRecruitment } from "./sherlock-recruitment"
 import { EmptyState, FilterButtons, PageHeading, SectionHeading } from "./ui"
 import { useFounderDemo } from "./workspace"
 import styles from "./founder-demo.module.css"
@@ -21,9 +22,25 @@ const filters = [
 type ProspectFilter = (typeof filters)[number]["id"]
 
 export function PilotRecruitment() {
-  const { product, dispatch } = useFounderDemo()
   const requested = useSearchParams().get("candidate")
-  const [filter, setFilter] = useState<ProspectFilter>(requested ? "pipeline" : "qualified")
+  return <PilotWorkspace key={requested} requested={requested} />
+}
+
+function PilotWorkspace({ requested }: { requested: string | null }) {
+  const [view, setView] = useState<"search" | "directory">(requested ? "directory" : "search")
+  return (
+    <>
+      <PageHeading title="Pilot recruitment" description="Find testers and specialists for your next pilot with Sherlock." scenery="winter" />
+
+      <FilterButtons label="Recruitment view" options={[{ id: "search", label: "Sherlock search" }, { id: "directory", label: "Pilot pipeline" }]} active={view} select={setView} />
+      {view === "search" ? <SherlockRecruitment /> : <PilotDirectory requested={requested} />}
+    </>
+  )
+}
+
+function PilotDirectory({ requested }: { requested: string | null }) {
+  const { product, dispatch } = useFounderDemo()
+  const [filter, setFilter] = useState<ProspectFilter>(requested ? "all" : "qualified")
   const [search, setSearch] = useState("")
   const [selectedId, setSelectedId] = useState<CandidateId>()
   const keyword = search.trim().toLowerCase()
@@ -47,8 +64,6 @@ export function PilotRecruitment() {
 
   return (
     <>
-      <PageHeading title="Pilot recruitment" description="Find sample prospects who fit your audience and track their pilot commitments." />
-
       <dl className={`${styles.metrics} ${styles.pipelineMetrics}`} aria-label="Pilot pipeline">
         <div><dt>Qualified prospects</dt><dd>{candidates.filter(({ audience }) => audience === product.audience).length}</dd></div>
         <div><dt>Shortlisted</dt><dd>{metrics.shortlisted}</dd></div>

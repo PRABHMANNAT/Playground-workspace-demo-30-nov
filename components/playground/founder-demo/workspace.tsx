@@ -3,23 +3,20 @@
 import { createContext, useContext, useEffect, useReducer, useState, type Dispatch, type ReactNode } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Box, ChartNoAxesCombined, ChevronDown, Compass, FlaskConical, Handshake, LayoutDashboard, LogOut, Menu, Radio, Target, UsersRound, X } from "lucide-react"
-import { signOutOfPlayground } from "@/app/login/actions"
+import { Box, ChevronDown, FlaskConical, Handshake, LayoutDashboard, Menu, ScanSearch, X } from "lucide-react"
 import { demoReducer, demoStorageKey, initialDemoState, restoreDemoState, type DemoAction, type DemoProduct, type DemoState } from "@/lib/playground/founder-demo"
 import { founderDemoRoutes } from "@/lib/playground/routes"
 import { PlaygroundBrand, PlaygroundMark } from "../brand"
+import { PersonAvatar } from "../person-avatar"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { ThemeButton } from "../workspace-shell"
 import styles from "./founder-demo.module.css"
 
 const navigation = [
-  { title: "Business dashboard", href: founderDemoRoutes.dashboard, icon: LayoutDashboard },
-  { title: "Living validation agent", href: founderDemoRoutes.agent, icon: Compass },
-  { title: "Market intelligence", href: founderDemoRoutes.market, icon: Radio },
-  { title: "AI sandbox", href: founderDemoRoutes.sandbox, icon: FlaskConical },
-  { title: "Validation campaigns", href: founderDemoRoutes.campaigns, icon: Target },
-  { title: "Pilot recruitment", href: founderDemoRoutes.pilots, icon: UsersRound },
-  { title: "Evidence dashboard", href: founderDemoRoutes.evidence, icon: ChartNoAxesCombined },
-  { title: "Connections", href: founderDemoRoutes.connections, icon: Handshake },
+  { title: "Business dashboard", href: founderDemoRoutes.dashboard, icon: LayoutDashboard, pages: [founderDemoRoutes.dashboard, founderDemoRoutes.campaigns, founderDemoRoutes.market, founderDemoRoutes.evidence] },
+  { title: "Sherlock Sandbox", href: founderDemoRoutes.sandbox, icon: FlaskConical, pages: [founderDemoRoutes.sandbox, founderDemoRoutes.agent] },
+  { title: "Pilot recruitment", href: founderDemoRoutes.pilots, icon: ScanSearch, pages: [founderDemoRoutes.pilots] },
+  { title: "Connections", href: founderDemoRoutes.connections, icon: Handshake, pages: [founderDemoRoutes.connections] },
 ]
 
 const FounderDemoContext = createContext<{
@@ -79,25 +76,28 @@ export function FounderDemoWorkspace({ children }: { children: ReactNode }) {
             <div className={styles.navArea} id="founder-demo-navigation" data-open={menuOpen}>
               <nav className={styles.nav} aria-label="Founder workspace">
                 <p className={styles.navLabel}>Workspace</p>
-                {navigation.map(({ title, href, icon: Icon }) => (
-                  <Link key={href} href={href} className={styles.navLink} aria-current={href === pathname ? "page" : undefined} onClick={() => setMenuOpen(false)}>
+                {navigation.map(({ title, href, pages, icon: Icon }) => (
+                  <Link key={href} href={href} className={styles.navLink} aria-current={href === pathname ? "page" : pages.some((route) => route === pathname) ? "location" : undefined} onClick={() => setMenuOpen(false)}>
                     <Icon size={17} aria-hidden="true" />
                     <span>{title}</span>
                   </Link>
                 ))}
               </nav>
               <div className={styles.sidebarFooter}>
-                <form action={signOutOfPlayground}>
-                  <button type="submit" className={styles.navLink}><LogOut size={17} aria-hidden="true" /><span>Sign out</span></button>
-                </form>
-                <ThemeButton />
+                <Popover>
+                  <PopoverTrigger asChild><button className={styles.navLink} aria-label="Workspace settings" type="button"><PersonAvatar avatar="vibrent_6" size={28} /><span>Workspace settings</span></button></PopoverTrigger>
+                  <PopoverContent className={styles.accountPanel} side="right" align="end" aria-label="Workspace settings">
+                    <strong>Swasth MedTech</strong>
+                    <div>Appearance <ThemeButton /></div>
+                  </PopoverContent>
+                </Popover>
               </div>
             </div>
           </aside>
 
           <div className={styles.body}>
             {!dashboard && <header className={styles.toolbar}>
-              <p className={styles.demoIndicator}><span aria-hidden="true" />Founder demo</p>
+              <p className={styles.demoIndicator}><span aria-hidden="true" />Swasth MedTech</p>
               <div className={styles.productPicker}>
                 <label htmlFor="demo-active-product">Product</label>
                 <div className={styles.selectWrap}>

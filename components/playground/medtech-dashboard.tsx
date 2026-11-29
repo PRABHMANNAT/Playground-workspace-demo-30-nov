@@ -43,10 +43,16 @@ function PanelHeading({ icon, title, id, detail }: { icon: ReactNode; title: str
   )
 }
 
-export function MedTechDashboard() {
+function nextCallDate() {
+  const tomorrow = new Date()
+  tomorrow.setDate(tomorrow.getDate() + 1)
+  return localDate(tomorrow)
+}
+
+export function MedTechDashboard({ initialSpecialist }: { initialSpecialist?: Specialist }) {
   const { state: { calls }, dispatch } = useFounderDemo()
-  const [panel, setPanel] = useState<Panel | null>(null)
-  const [date, setDate] = useState("")
+  const [panel, setPanel] = useState<Panel | null>(initialSpecialist ?? null)
+  const [date, setDate] = useState(nextCallDate)
   const [time, setTime] = useState("")
   const [tester, setTester] = useState<(typeof testers)[number]>(testers[0])
   const [scan, setScan] = useState<"ready" | "scanning" | "complete">("ready")
@@ -75,9 +81,7 @@ export function MedTechDashboard() {
       setScan("ready")
     }
     if (typeof next === "object") {
-      const tomorrow = new Date()
-      tomorrow.setDate(tomorrow.getDate() + 1)
-      setDate(localDate(tomorrow))
+      setDate(nextCallDate())
       setTime("")
     }
     setPanel(next)
@@ -194,8 +198,10 @@ export function MedTechDashboard() {
       <Dialog open={panel !== null} onOpenChange={(open) => { if (!open) setPanel(null) }}>
         {panel !== null && (
           <DialogContent className={styles.dialog} onCloseAutoFocus={(event) => {
-            event.preventDefault()
-            returnFocus.current?.focus()
+            if (returnFocus.current) {
+              event.preventDefault()
+              returnFocus.current.focus()
+            }
           }}>
             {specialist && (
               <>

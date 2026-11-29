@@ -8,6 +8,7 @@ import { audiences } from "@/lib/playground/founder-demo-fixtures"
 import { founderDemoRoutes as routes } from "@/lib/playground/routes"
 import { FilterButtons, PageHeading, SectionHeading } from "./ui"
 import { useFounderDemo } from "./workspace"
+import { WorkspaceViews } from "./workspace-views"
 import styles from "./founder-demo.module.css"
 
 const topics = [
@@ -38,7 +39,7 @@ export function ValidationAgent() {
         ? `The latest simulation tested “${product.runs[0].assumption}”`
         : `The product goal is “${product.goal}”`,
       challenge: "Write down the observation that would make you revise the plan. Use it to set a threshold before running a campaign.",
-      href: routes.sandbox, action: "Open AI sandbox",
+      href: routes.sandbox, action: "Open Sherlock Sandbox",
     },
     pilots: {
       question: "Can a prospect commit to a first use?",
@@ -54,7 +55,8 @@ export function ValidationAgent() {
 
   return (
     <>
-      <PageHeading title="Living validation agent" description="Get a next step and challenge the decision you’re about to make." />
+      <PageHeading title="Decision review" description="Get a next step and challenge the decision you’re about to make." scenery="wildflowers" />
+      <WorkspaceViews />
       <div className={styles.agentLayout}>
         <section className={`${styles.recommendation} ${styles.agentRecommendation}`} aria-label="Current recommendation">
           <p className={styles.overline}><Compass size={17} aria-hidden="true" /> Current recommendation</p>

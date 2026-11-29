@@ -1,19 +1,8 @@
 # Playground database and sign-in
 
-## Quick login on localhost
+## Public demo
 
-Run `node scripts/enable-local-demo.mjs` once and start Next.js with
-`npm run dev -- --hostname 127.0.0.1`. At `/login`, select a workspace and choose
-**Use demo credentials** or enter the values below.
-
-| Workspace | Email | Password |
-| --- | --- | --- |
-| Founder | `founder@demo.playground.test` | `PlaygroundDemo!26` |
-| Tester | `tester@demo.playground.test` | `PlaygroundDemo!26` |
-
-These accounts only open sample data. The session is restricted to loopback
-development with no Supabase credentials configured. The setup script keeps the
-signing secret in the ignored `.env.local` file.
+Start Next.js with `npm run dev -- --hostname 127.0.0.1`. Open `/` for the founder dashboard or `/tester` for the example tester profile. The demo opens without an account.
 
 ## Fresh Supabase project
 

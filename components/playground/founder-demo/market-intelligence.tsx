@@ -5,6 +5,7 @@ import { Bell, BellOff, Radio, RefreshCw } from "lucide-react"
 import { benchmarks, marketSnapshots } from "@/lib/playground/founder-demo-fixtures"
 import { EmptyState, FilterButtons, PageHeading, SectionHeading } from "./ui"
 import { useFounderDemo } from "./workspace"
+import { WorkspaceViews } from "./workspace-views"
 import styles from "./founder-demo.module.css"
 
 const filters = [{ id: "all", label: "All updates" }, { id: "watchlist", label: "Watched only" }] as const
@@ -20,11 +21,13 @@ export function MarketIntelligence() {
     <>
       <PageHeading
         title="Market intelligence"
+        scenery="rail"
         description="Compare sample competitor offers and follow changes on your watchlist."
         action={<button type="button" className={styles.primary} onClick={() => dispatch({ type: "set-snapshot", snapshot: (snapshotIndex + 1) % marketSnapshots.length })}>
           <RefreshCw size={16} aria-hidden="true" /> Refresh sample feed
         </button>}
       />
+      <WorkspaceViews />
       <div className={styles.marketLayout}>
         <section className={styles.panel} aria-label="Market feed">
           <SectionHeading title="Market feed" description="Simulated snapshots for the home monitoring market." />

@@ -8,6 +8,7 @@ import { campaignHref, shortDate, simulationHref, type SimulationRun } from "@/l
 import { audiences, personas, reactions, scenarios, type PersonaId, type ScenarioId } from "@/lib/playground/founder-demo-fixtures"
 import { EmptyState, PageHeading, SectionHeading } from "./ui"
 import { useFounderDemo } from "./workspace"
+import { WorkspaceViews } from "./workspace-views"
 import styles from "./founder-demo.module.css"
 
 export function AISandbox() {
@@ -58,7 +59,8 @@ export function AISandbox() {
 
   return (
     <>
-      <PageHeading title="AI sandbox" description="Try an assumption with a sample customer before committing to an experiment." />
+      <PageHeading title="Sherlock Sandbox" description="Test a product assumption with a simulated customer." scenery="wildflowers" />
+      <WorkspaceViews />
       <div className={styles.twoColumn}>
         <section className={styles.panel} aria-label="Simulation setup">
           <SectionHeading title="Simulation setup" description="Scripted reactions vary by persona and scenario." />

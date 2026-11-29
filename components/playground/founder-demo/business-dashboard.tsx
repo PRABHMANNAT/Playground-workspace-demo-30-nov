@@ -2,15 +2,18 @@
 
 import { useState, type FormEvent } from "react"
 import Link from "next/link"
-import { ArrowRight, ArrowUpRight, Box, ChartNoAxesCombined, ClipboardList, Compass, FileSearch, Folder, MessageCircle, Newspaper, Pencil, Plus } from "lucide-react"
+import { ArrowRight, ArrowUpRight, Box, ChartNoAxesCombined, ClipboardList, MessagesSquare, NotebookPen, TestTubeDiagonal, Microscope, Activity, Network, FileSearch, FlaskConical, Folder, MessageCircle, Newspaper, Pencil, Plus } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { evidenceFor, evidenceSources, formatRate, nextDecision, productMetrics, type DemoProduct } from "@/lib/playground/founder-demo"
-import { audiences, marketSnapshots, type Audience } from "@/lib/playground/founder-demo-fixtures"
+import { evidenceFor, evidenceSources, formatRate, shortDate, productMetrics, type DemoProduct } from "@/lib/playground/founder-demo"
+import { audiences, type Audience } from "@/lib/playground/founder-demo-fixtures"
+import { industryNews } from "@/lib/playground/industry-news"
 import { founderDemoRoutes as routes } from "@/lib/playground/routes"
 import { DashboardCalendar, DashboardDate } from "./dashboard-calendar"
 import { EmptyState, SectionHeading } from "./ui"
 import { useFounderDemo } from "./workspace"
 import styles from "./founder-demo.module.css"
+
+const newsDate = new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
 
 function ProductEditor({ current }: { current?: DemoProduct }) {
   const { dispatch } = useFounderDemo()
@@ -70,21 +73,19 @@ function ProductEditor({ current }: { current?: DemoProduct }) {
 export function BusinessDashboard() {
   const { state, product, dispatch } = useFounderDemo()
   const metrics = productMetrics(product)
-  const next = nextDecision(product)
   const evidence = evidenceFor(product)
-  const snapshot = marketSnapshots[state.snapshot] ?? marketSnapshots[0]
   const card = `${styles.panel} ${styles.homeCard}`
 
   return (
     <>
       <header className={styles.dashboardHero} data-enter="">
-        <p>Your Playground</p>
+        <p>Swasth MedTech</p>
         <h1>Dashboard<span aria-hidden="true">.</span></h1>
         <DashboardDate />
       </header>
       <div className={styles.dashboardOverview}>
         <section className={card} aria-label="Recent projects">
-          <SectionHeading title="Recent projects" description={state.products.length + " total · Founder demo"} icon={Folder} action={<ProductEditor />} />
+          <SectionHeading title="Recent projects" description={state.products.length + (state.products.length === 1 ? " product" : " products")} icon={Folder} action={<ProductEditor />} />
           <ul className={styles.projectList} aria-label="Projects">
             {state.products.map((item) => (
               <li key={item.id}>
@@ -97,8 +98,8 @@ export function BusinessDashboard() {
             ))}
           </ul>
           <div className={styles.projectLinks}>
-            <Link href={routes.campaigns}><ClipboardList size={15} aria-hidden="true" /><span>Validation campaigns</span><ArrowUpRight size={14} aria-hidden="true" /></Link>
-            <Link href={next.href} title={next.detail}><Compass size={15} aria-hidden="true" /><span>{next.action}</span><ArrowUpRight size={14} aria-hidden="true" /></Link>
+            <Link href={routes.sandbox}><span className={styles.iconTile}><FlaskConical size={16} /></span><span><strong>Sherlock Sandbox</strong><small>Test an assumption</small></span><ArrowUpRight size={14} /></Link>
+            <Link href={routes.campaigns}><span className={styles.iconTile}><ClipboardList size={16} /></span><span><strong>Validation campaigns</strong><small>{product.campaigns.length} for this product</small></span><ArrowUpRight size={14} /></Link>
           </div>
         </section>
         <section className={card} aria-label="Feedback">
@@ -106,16 +107,21 @@ export function BusinessDashboard() {
             action={<Link href={routes.evidence} className={styles.iconButton} aria-label="View all feedback" title="View all feedback"><ArrowUpRight size={16} aria-hidden="true" /></Link>} />
           {evidence.length
             ? <ul className={styles.feedbackList}>
-                {evidence.slice(0, 2).map((record) => <li key={record.id}>
-                  <p className={styles.rowMeta}>{evidenceSources[record.source]}</p>
-                  <Link href={record.href}>{record.title}</Link>
-                  <p>{record.detail}</p>
-                </li>)}
+                {evidence.slice(0, 2).map((record) => {
+                  const Icon = record.source === "simulation" ? TestTubeDiagonal : record.source === "campaign" ? MessagesSquare : NotebookPen
+                  return <li key={record.id}>
+                    <div className={styles.feedbackItem}>
+                      <span className={styles.feedbackIcon}><Icon size={16} aria-hidden="true" /></span>
+                      <div><Link href={record.href}>{record.title}</Link><small>{evidenceSources[record.source]} · {shortDate(record.at)}</small></div>
+                    </div>
+                    <p>{record.detail}</p>
+                  </li>
+                })}
               </ul>
             : <EmptyState icon={FileSearch} title="No feedback yet" description="Add a simulation or campaign response to start the record." />}
         </section>
         <section className={card} aria-label="Results">
-          <SectionHeading title="Results" description="Sample product metrics" icon={ChartNoAxesCombined}
+          <SectionHeading title="Results" description="Pilot and campaign outcomes" icon={ChartNoAxesCombined}
             action={<Link href={routes.evidence} className={styles.iconButton} aria-label="Open evidence dashboard" title="Open evidence dashboard"><ArrowUpRight size={16} aria-hidden="true" /></Link>} />
           <dl className={styles.resultRows}>
             <div><dt>People reached</dt><dd>{metrics.reached}</dd></div>
@@ -128,18 +134,24 @@ export function BusinessDashboard() {
       <div className={styles.dashboardDetails}>
         <DashboardCalendar />
         <section className={card} aria-label="Industry news">
-          <SectionHeading title="Industry news" description="MedTech sample feed" icon={Newspaper}
+          <SectionHeading title="Industry news" description="Sydney & Melbourne" icon={Newspaper}
             action={<Link href={routes.market} className={styles.iconButton} aria-label="Open market intelligence" title="Open market intelligence"><ArrowUpRight size={16} aria-hidden="true" /></Link>} />
           <ul className={styles.newsRows}>
-            {snapshot.updates.map(({ title, category }) => (
-              <li key={title}>
-                <Link href={routes.market}>
-                  <span className={styles.iconTile}><Newspaper size={18} aria-hidden="true" /></span>
-                  <span><strong>{title}</strong><small>{category} · {snapshot.label}</small></span>
+            {industryNews.map(({ title, city, source, date, href, topic }) => {
+              const Icon = { showcase: Activity, design: Network, research: Microscope }[topic]
+              return (
+              <li key={href}>
+                <a href={href} target="_blank" rel="noreferrer">
+                  <span className={styles.newsArt} data-topic={topic} aria-hidden="true"><Icon size={26} strokeWidth={1.7} /></span>
+                  <span>
+                    <strong>{title}</strong>
+                    <small>{city} · {source} · <time dateTime={date}>{newsDate.format(new Date(date))}</time></small>
+                  </span>
                   <ArrowUpRight size={14} aria-hidden="true" />
-                </Link>
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
               </li>
-            ))}
+            )})}
           </ul>
         </section>
       </div>

@@ -323,7 +323,7 @@ export function nextDecision(product: DemoProduct) {
   return {
     title: "Test your riskiest assumption",
     detail: "Start with one thing customers need to understand, want or do. Try it with a sample persona.",
-    action: "Open AI sandbox",
+    action: "Open Sherlock Sandbox",
     href: founderDemoRoutes.sandbox,
   }
 }

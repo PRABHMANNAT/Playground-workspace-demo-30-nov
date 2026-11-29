@@ -1,14 +1,15 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
 import { getRole, homePathForRole } from "@/lib/auth"
-import { previewSessionCookie, previewWorkspace } from "@/lib/playground/preview-session"
-import { isPlaygroundWorkspacePath, safeReturnPath, signInHref, workspaceForPath } from "@/lib/playground/routes"
+import { founderDemoRoutes, isPlaygroundWorkspacePath, safeReturnPath, signInHref, workspaceForPath } from "@/lib/playground/routes"
 import { getSupabaseEnv, isSupabaseConfigured } from "@/lib/supabase/config"
 
+const publicDemoPaths = new Set<string>(Object.values(founderDemoRoutes))
 const LEGACY_LOGIN_PATH = "/student/login"
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname
+  if (publicDemoPaths.has(path)) return NextResponse.next()
   const isWorkspace = isPlaygroundWorkspacePath(path)
   const isLoginPage = path === LEGACY_LOGIN_PATH
   const isStudentArea = /^\/student(?:\/|$)/.test(path) && !isLoginPage
@@ -17,14 +18,8 @@ export async function proxy(request: NextRequest) {
   if (!isWorkspace && !isLoginPage && !isStudentArea && !isRecruiterArea && !isLegacyTool) return NextResponse.next()
 
   const destination = signInHref(workspaceForPath(path), path + request.nextUrl.search)
-  const demoRole = previewWorkspace(request.cookies.get(previewSessionCookie)?.value)
-  if (isWorkspace && demoRole) {
-    return demoRole === workspaceForPath(path)
-      ? NextResponse.next()
-      : NextResponse.redirect(new URL(destination, request.url))
-  }
   if (!isSupabaseConfigured()) {
-    return isLoginPage ? NextResponse.next() : NextResponse.redirect(new URL(destination, request.url))
+    return isLoginPage || isWorkspace ? NextResponse.next() : NextResponse.redirect(new URL(destination, request.url))
   }
 
   let response = NextResponse.next({ request })
@@ -48,7 +43,7 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser()
 
   const role = getRole(user)
-  if (!user && !isLoginPage) return redirectWithCookies(destination)
+  if (!user && !isLoginPage && !isWorkspace) return redirectWithCookies(destination)
 
   if (user && isStudentArea && role === "recruiter") {
     return redirectWithCookies(homePathForRole(role))

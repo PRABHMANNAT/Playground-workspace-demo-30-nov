@@ -1,14 +1,14 @@
 import { redirect } from "next/navigation"
-import { firstParam, safeReturnPath, signInHref, workspaceForPath } from "@/lib/playground/routes"
+import { PlaygroundLogin } from "@/components/playground/login"
+import { firstParam, safeReturnPath, workspaceForPath, workspaceHome } from "@/lib/playground/routes"
+import { isSupabaseConfigured } from "@/lib/supabase/config"
 
-export default async function LegacyLoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ next?: string | string[]; error?: string | string[] }>
+export default async function ConnectedAccountLogin({ searchParams }: {
+  searchParams: Promise<{ next?: string | string[]; workspace?: string | string[]; error?: string | string[] }>
 }) {
-  const search = await searchParams
-  const next = safeReturnPath(firstParam(search.next))
-  const error = firstParam(search.error)
-  const href = signInHref(next ? workspaceForPath(next) : "tester", next ?? undefined)
-  redirect(error ? href + "&error=" + encodeURIComponent(error) : href)
+  const params = await searchParams
+  const next = safeReturnPath(firstParam(params.next))
+  const workspace = firstParam(params.workspace) === "tester" ? "tester" : workspaceForPath(next)
+  if (!isSupabaseConfigured()) redirect(workspaceHome[workspace])
+  return <PlaygroundLogin initialWorkspace={workspace} returnPath={next} callbackFailed={Boolean(params.error)} />
 }

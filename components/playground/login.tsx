@@ -1,12 +1,10 @@
 "use client"
 
-import { useActionState, useState, type FormEvent } from "react"
+import { useState, type FormEvent } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowLeft, ArrowRight, LoaderCircle } from "lucide-react"
-import { signInToLocalDemo } from "@/app/login/actions"
 import { createClient } from "@/lib/supabase/client"
-import { demoAccounts, demoPassword } from "@/lib/playground/demo-accounts"
 import { workspaceHome, type Workspace } from "@/lib/playground/routes"
 import { PlaygroundBrand } from "./brand"
 import { ThemeButton } from "./workspace-shell"
@@ -50,14 +48,12 @@ function EmailDivider() {
 }
 
 type LoginProps = {
-  configured: boolean
-  localDemo: boolean
   initialWorkspace: Workspace
   returnPath: string | null
   callbackFailed: boolean
 }
 
-export function PlaygroundLogin({ configured, localDemo, initialWorkspace, returnPath, callbackFailed }: LoginProps) {
+export function PlaygroundLogin({ initialWorkspace, returnPath, callbackFailed }: LoginProps) {
   const [workspace, setWorkspace] = useState(initialWorkspace)
   const destination = (workspace === initialWorkspace && returnPath) || workspaceHome[workspace]
 
@@ -77,7 +73,7 @@ export function PlaygroundLogin({ configured, localDemo, initialWorkspace, retur
       <main className="pg-wrap pg-login-main">
         <div className="pg-login-content">
           <h1>Sign in to Playground</h1>
-          <p className="pg-lead">{localDemo ? "Choose a workspace to try the local demo." : "Choose the workspace you want to open."}</p>
+          <p className="pg-lead">Choose the workspace for your connected account.</p>
           <fieldset className="pg-role-fieldset">
             <legend>Workspace</legend>
             <div className="pg-role-options">
@@ -90,19 +86,7 @@ export function PlaygroundLogin({ configured, localDemo, initialWorkspace, retur
             </div>
           </fieldset>
 
-          {configured ? <SupabaseLogin workspace={workspace} destination={destination} callbackFailed={callbackFailed} /> : (
-            <>
-              <GoogleSignIn />
-              {localDemo ? (
-                <>
-                  <EmailDivider />
-                  <DemoLogin key={workspace} workspace={workspace} destination={destination} />
-                </>
-              ) : (
-                <p className="pg-form-message">You can still explore the workspace.</p>
-              )}
-            </>
-          )}
+          <SupabaseLogin workspace={workspace} destination={destination} callbackFailed={callbackFailed} />
         </div>
 
         <aside className="pg-login-landscape" aria-hidden="true">
@@ -122,30 +106,6 @@ export function PlaygroundLogin({ configured, localDemo, initialWorkspace, retur
         </aside>
       </main>
     </div>
-  )
-}
-
-function DemoLogin({ workspace, destination }: { workspace: Workspace; destination: string }) {
-  const [state, submit, pending] = useActionState(signInToLocalDemo, { error: "" })
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-
-  return (
-    <form action={submit} className="pg-form" aria-busy={pending}>
-      <input type="hidden" name="next" value={destination} />
-      <label>Email<input name="email" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={254} required /></label>
-      <label>Password<input name="password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} maxLength={200} required /></label>
-      {state.error && <p className="pg-form-error" role="alert">{state.error}</p>}
-      <div className="pg-form-actions">
-        <button className="pg-button pg-primary" type="submit" disabled={pending}>
-          {pending ? "Signing in…" : "Sign in"} {pending ? <LoaderCircle size={17} className="pg-spinner" aria-hidden="true" /> : <ArrowRight size={17} aria-hidden="true" />}
-        </button>
-        <button className="pg-text-link" type="button" disabled={pending} onClick={() => {
-          setEmail(demoAccounts[workspace])
-          setPassword(demoPassword)
-        }}>Use demo credentials</button>
-      </div>
-    </form>
   )
 }
 

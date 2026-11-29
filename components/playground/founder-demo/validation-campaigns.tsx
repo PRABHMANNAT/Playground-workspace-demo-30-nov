@@ -10,6 +10,7 @@ import { audiences, methods, sampleRounds, type Audience, type CampaignMethod } 
 import { founderDemoRoutes as routes } from "@/lib/playground/routes"
 import { EmptyState, PageHeading, SectionHeading } from "./ui"
 import { useFounderDemo } from "./workspace"
+import { WorkspaceViews } from "./workspace-views"
 import styles from "./founder-demo.module.css"
 
 function CampaignEditor({ current }: { current?: Campaign }) {
@@ -177,6 +178,7 @@ export function ValidationCampaigns() {
   return (
     <>
       <PageHeading title="Validation campaigns" description="Set an interest target, launch a sample experiment and review its results." action={<CampaignEditor />} />
+      <WorkspaceViews />
       <div className={styles.detailLayout}>
         <section className={styles.panel} aria-label="Campaigns">
           <SectionHeading title="Campaigns" description={`${product.campaigns.length} for ${product.name}`} />

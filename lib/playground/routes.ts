@@ -45,7 +45,7 @@ export function workspaceForPath(path: string | null | undefined): Workspace {
 export function signInHref(workspace: Workspace, next?: string) {
   const params = new URLSearchParams({ workspace })
   if (next) params.set("next", next)
-  return "/login?" + params.toString()
+  return "/student/login?" + params.toString()
 }
 
 export function testerSearchHref(query = "", page = 1) {

@@ -7,7 +7,6 @@ import { getRole } from "@/lib/auth"
 import { getOwnedTesterProfile, getPlaygroundAccount } from "@/lib/playground/database"
 import { getWorkspaceSession } from "@/lib/playground/session"
 import { getCurrentProfile } from "@/lib/profile/queries"
-import { signInHref } from "@/lib/playground/routes"
 import { demoTesters } from "@/lib/playground/testers"
 
 export const metadata: Metadata = { title: "Tester workspace" }
@@ -44,7 +43,6 @@ export default async function TesterHomePage() {
               </div>
               <p className="pg-profile-summary">{legacy ? legacy.about || "Add a short introduction in the profile editor." : demo.about}</p>
               <div className="pg-form-actions">
-                {!session && <Link className="pg-button pg-primary" href={signInHref("tester", "/tester")}>Sign in to edit <ArrowRight size={16} aria-hidden="true" /></Link>}
                 {legacy ? <Link className="pg-button pg-primary" href="/student/notes">Edit profile <ArrowRight size={16} aria-hidden="true" /></Link> : (
                   <Link className="pg-text-link" href={`/founder/testers/${demo.id}`}>Open the example profile <ArrowRight size={16} aria-hidden="true" /></Link>
                 )}
@@ -60,7 +58,6 @@ export default async function TesterHomePage() {
             <div><dt>Feedback</dt><dd>How you help a team understand where a task went wrong.</dd></div>
           </dl>
           {profile && <Link className="pg-text-link" href="/student/notes">Open portfolio editor <ArrowRight size={16} aria-hidden="true" /></Link>}
-          {session?.kind === "demo" && <p className="pg-fine">Profile editing is available with a connected tester account.</p>}
           {account?.role === "founder" && <p className="pg-fine">You're signed in as a founder. Publishing a tester profile requires a tester account.</p>}
         </aside>
       </div>

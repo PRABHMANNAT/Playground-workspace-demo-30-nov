@@ -4,9 +4,14 @@ import { ArrowUpRight, ChartNoAxesColumn, FlaskConical, UsersRound, type LucideI
 import { evidenceSources, formatRate, type EvidenceRecord, type EvidenceSource, type productMetrics, shortDate } from "@/lib/playground/founder-demo"
 import styles from "./founder-demo.module.css"
 
-export function PageHeading({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
+export function PageHeading({ title, description, action, scenery }: {
+  title: string
+  description: string
+  action?: ReactNode
+  scenery?: "wildflowers" | "rail" | "winter"
+}) {
   return (
-    <header className={styles.pageHeading} data-enter="">
+    <header className={styles.pageHeading} data-enter="" data-scenery={scenery}>
       <div><h1>{title}<span aria-hidden="true">.</span></h1><p>{description}</p></div>
       {action}
     </header>

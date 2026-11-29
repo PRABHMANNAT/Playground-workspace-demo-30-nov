@@ -7,6 +7,7 @@ import { evidenceFor, formatRate, percent, productMetrics, type EvidenceSource }
 import { founderDemoRoutes as routes } from "@/lib/playground/routes"
 import { EmptyState, EvidenceRows, FilterButtons, MetricStrip, PageHeading, SectionHeading } from "./ui"
 import { useFounderDemo } from "./workspace"
+import { WorkspaceViews } from "./workspace-views"
 import styles from "./founder-demo.module.css"
 
 const filters = [
@@ -36,7 +37,8 @@ export function EvidenceDashboard() {
 
   return (
     <>
-      <PageHeading title="Evidence dashboard" description="See what people did, what they said and who committed to a pilot." />
+      <PageHeading title="Product evidence" description="See what people did, what they said and who committed to a pilot." />
+      <WorkspaceViews />
       <MetricStrip metrics={metrics} />
       <div className={styles.evidenceLayout}>
         <section className={styles.panel} aria-label="Demand and conversion">

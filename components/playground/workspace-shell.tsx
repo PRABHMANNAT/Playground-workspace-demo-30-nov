@@ -5,7 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ArrowLeftRight, Moon, Sun } from "lucide-react"
 import { useAppTheme } from "@/components/theme/ThemeProvider"
-import { signInHref, workspaceHome, type Workspace } from "@/lib/playground/routes"
+import { workspaceHome, type Workspace } from "@/lib/playground/routes"
 import { PlaygroundBrand } from "./brand"
 
 const workspaces = {
@@ -74,11 +74,7 @@ export function PlaygroundWorkspace({
               <span>{otherLabel}<span className="pg-switch-suffix"> workspace</span></span>
             </Link>
             <ThemeButton />
-            {signedIn ? (
-              <Link href={config.settings + "#account"} className="pg-header-account">Account</Link>
-            ) : (
-              <Link href={signInHref(workspace, pathname)} className="pg-header-account">Sign in</Link>
-            )}
+            {signedIn && <Link href={config.settings + "#account"} className="pg-header-account">Account</Link>}
           </div>
         </div>
       </header>

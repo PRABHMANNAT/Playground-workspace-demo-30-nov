@@ -1,9 +1,7 @@
 # Playground
 
 Run the Next.js app with `npm run dev -- --hostname 127.0.0.1`. The founder
-workspace is at `/`, the tester workspace is at `/tester`, and sign-in is at
-`/login`. Run `node scripts/enable-local-demo.mjs` before starting the server to
-enable demo sign-in on localhost. The sign-in form can fill the demo credentials.
+dashboard opens at `/` and the tester workspace at `/tester`. Both demos open without credentials.
 
 The demo directory uses fictional profiles. A connected Supabase project makes
 tester profile editing, opt-in listings, and founder studies available. See
