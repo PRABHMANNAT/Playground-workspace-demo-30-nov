@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { ArrowRight, Check, ChevronRight, CircleCheck, Search, UserPlus, UsersRound } from "lucide-react"
+import { PersonAvatar } from "@/components/playground/person-avatar"
 import { pilotStages, productMetrics, stageFor, type PilotStage } from "@/lib/playground/founder-demo"
 import { audiences, candidates, type CandidateId } from "@/lib/playground/founder-demo-fixtures"
 import { founderDemoRoutes as routes } from "@/lib/playground/routes"
@@ -71,7 +72,7 @@ export function PilotRecruitment() {
                 return (
                   <li key={candidate.id}>
                     <button type="button" aria-pressed={selected?.id === candidate.id} onClick={() => setSelectedId(candidate.id)}>
-                      <span className={styles.initials} aria-hidden="true">{candidate.initials}</span>
+                      <PersonAvatar avatar={candidate.avatar} />
                       <span><strong>{candidate.name}</strong><small>{progress ? pilotStages[progress] : candidate.role}</small></span>
                       <ChevronRight size={16} aria-hidden="true" />
                     </button>
@@ -85,7 +86,7 @@ export function PilotRecruitment() {
         {selected && (
           <section className={styles.panel} aria-label="Prospect details">
             <header className={styles.detailHeading}>
-              <span className={styles.initials} aria-hidden="true">{selected.initials}</span>
+              <PersonAvatar avatar={selected.avatar} />
               <div><p className={styles.rowMeta}>{selected.organization}</p><h2>{selected.name}</h2></div>
               <span className={styles.status} data-tint={stage ? "blue" : "neutral"} role="status">{stage ? pilotStages[stage] : "Sample prospect"}</span>
             </header>

@@ -116,7 +116,7 @@
   transition: color 150ms ease, background-color 150ms ease;
 }
 
-.expertList button { grid-template-columns: 16px minmax(0, 1fr) 16px; }
+.expertList button { grid-template-columns: 28px minmax(0, 1fr) 16px; }
 .newsList a { grid-template-columns: minmax(0, 1fr) 16px; padding: 8px 4px; }
 .expertList button:hover, .newsList a:hover { color: var(--accent); background: var(--subtle); }
 .expertList svg, .newsList svg { color: var(--muted); }
@@ -127,18 +127,6 @@
 .scanPreview { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; }
 .scanPreview h3 { line-height: 1.25; }
 .scanPreview p { font-size: .8125rem; }
-.initials {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--tint);
-  color: var(--accent);
-  font-size: .75rem;
-  font-weight: 650;
-}
 .panelCopy { margin-bottom: 16px; }
 
 .emptyAgenda {

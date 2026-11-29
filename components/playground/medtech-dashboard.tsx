@@ -2,25 +2,15 @@
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 import Link from "next/link"
-import { ArrowRight, ArrowUpRight, Box, CalendarDays, ChevronRight, CircleCheck, ClipboardList, Newspaper, Scale, ScanSearch, Stethoscope, Truck, UsersRound, Video } from "lucide-react"
+import { ArrowRight, ArrowUpRight, CalendarDays, ChevronRight, CircleCheck, ClipboardList, Newspaper, ScanSearch, UsersRound, Video } from "lucide-react"
 import { useReducedMotion } from "framer-motion"
 import { SherlockOrb } from "@/components/SherlockOrb"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
+import { demoScanTesters as testers, specialists } from "@/lib/playground/founder-demo-fixtures"
+import { PersonAvatar } from "./person-avatar"
 import { PageHeading } from "./founder-demo/ui"
 import { useFounderDemo } from "./founder-demo/workspace"
 import styles from "./medtech-dashboard.module.css"
-
-const specialists = [
-  { role: "Medical device lawyer", topic: "Legal and regulatory questions", name: "Maya Rao", icon: Scale, agenda: "Bring your draft product claims and partnership questions to discuss with counsel." },
-  { role: "Practicing physician", topic: "Clinical workflow advice", name: "Samir Patel", icon: Stethoscope, agenda: "Walk through device setup and ask where it would fit into a clinic visit." },
-  { role: "3D product design engineer", topic: "Equipment modeling and design", name: "Jordan Lee", icon: Box, agenda: "Review the enclosure sketches, controls and CAD handoff for the prototype." },
-  { role: "Medical hardware sourcing specialist", topic: "Suppliers and manufacturing", name: "Alex Morgan", icon: Truck, agenda: "Discuss supplier introductions, component availability and prototype lead times." },
-] as const
-
-const testers = [
-  { name: "Priya Shah", focus: "Clinic device setup", background: "Clinical operations tester", evidence: "In the sample session, Priya flagged that the connection light and the ready light were easy to confuse." },
-  { name: "Morgan Ellis", focus: "Home setup and accessibility", background: "Accessibility and onboarding tester", evidence: "In the sample session, Morgan looked for a plain-language confirmation after connecting the device." },
-] as const
 
 const articles = [
   { category: "Industry news", title: "Medical device news and updates", href: "https://www.fda.gov/medical-devices/medical-devices-news-and-events/cdrh-new-news-and-updates" },
@@ -127,7 +117,7 @@ export function MedTechDashboard() {
               {specialists.map((expert) => (
                 <li key={expert.role}>
                   <button type="button" onClick={(event) => openPanel(expert, event.currentTarget)}>
-                    <expert.icon size={16} aria-hidden="true" />
+                    <PersonAvatar avatar={expert.avatar} size={28} />
                     <span><strong>{expert.role}</strong><small>{expert.topic}</small></span>
                     <ChevronRight size={16} aria-hidden="true" />
                   </button>
@@ -139,8 +129,8 @@ export function MedTechDashboard() {
           <section className={styles.panel} id="tester-scans" aria-labelledby="scans-title">
             <PanelHeading id="scans-title" icon={<ScanSearch />} title="Tester scans" detail="InGen Sherlock" />
             <div className={styles.scanPreview}>
-              <span className={styles.initials} aria-hidden="true">PS</span>
-              <div><h3>Priya Shah</h3><p>Clinic device setup</p></div>
+              <PersonAvatar avatar={testers[0].avatar} size={40} />
+              <div><h3>{testers[0].name}</h3><p>{testers[0].focus}</p></div>
             </div>
             <p className={styles.panelCopy}>Review a tester’s experience and sample feedback before inviting them to a study.</p>
             <div className={styles.scanActions}>

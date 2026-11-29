@@ -78,12 +78,24 @@ export const sampleRounds = {
   ],
 } satisfies Record<CampaignMethod, { reached: number; interested: number; note: string }[]>
 
+export const specialists = [
+  { role: "Medical device lawyer", topic: "Legal and regulatory questions", name: "Maya Rao", avatar: "vibrent_3", agenda: "Bring your draft product claims and partnership questions to discuss with counsel." },
+  { role: "Practicing physician", topic: "Clinical workflow advice", name: "Samir Patel", avatar: "vibrent_4", agenda: "Walk through device setup and ask where it would fit into a clinic visit." },
+  { role: "3D product design engineer", topic: "Equipment modeling and design", name: "Jordan Lee", avatar: "vibrent_5", agenda: "Review the enclosure sketches, controls and CAD handoff for the prototype." },
+  { role: "Medical hardware sourcing specialist", topic: "Suppliers and manufacturing", name: "Alex Morgan", avatar: "vibrent_6", agenda: "Discuss supplier introductions, component availability and prototype lead times." },
+] as const
+
+export const demoScanTesters = [
+  { name: "Priya Shah", focus: "Clinic device setup", background: "Clinical operations tester", avatar: "vibrent_1", evidence: "In the sample session, Priya flagged that the connection light and the ready light were easy to confuse." },
+  { name: "Morgan Ellis", focus: "Home setup and accessibility", background: "Accessibility and onboarding tester", avatar: "vibrent_7", evidence: "In the sample session, Morgan looked for a plain-language confirmation after connecting the device." },
+] as const
+
 export const candidates = [
-  { id: "leah", name: "Leah Morgan", initials: "LM", role: "Clinic operations lead", organization: "Ridgeview Care", audience: "clinic", readiness: "Ready for a two-week trial", detail: "Runs intake and discharge handoffs for a small clinic team. Can assign a trial owner and collect staff feedback." },
-  { id: "ravi", name: "Ravi Shah", initials: "RS", role: "Care coordinator", organization: "Alder Community Health", audience: "clinic", readiness: "Available for an introductory session", detail: "Coordinates equipment handoff across weekday shifts. Wants to see how staff confirm a kit is ready." },
-  { id: "ines", name: "Ines Silva", initials: "IS", role: "Clinic service manager", organization: "Meadow Practice", audience: "clinic", readiness: "Can review a setup prototype", detail: "Maintains training materials for new staff. Can compare instructions in a short walkthrough." },
-  { id: "jules", name: "Jules Hart", initials: "JH", role: "Home equipment user", organization: "Independent participant", audience: "home", readiness: "Available for a setup walkthrough", detail: "Has experience setting up unfamiliar equipment at home. Prefers plain-language instructions." },
-  { id: "noor", name: "Noor Ellis", initials: "NE", role: "Purchasing lead", organization: "Mereway Group", audience: "purchasing", readiness: "Available to review a pilot offer", detail: "Compares vendor terms and support plans. Can review costs and the steps needed to start or end a trial." },
+  { id: "leah", name: "Leah Morgan", avatar: "vibrent_2", role: "Clinic operations lead", organization: "Ridgeview Care", audience: "clinic", readiness: "Ready for a two-week trial", detail: "Runs intake and discharge handoffs for a small clinic team. Can assign a trial owner and collect staff feedback." },
+  { id: "ravi", name: "Ravi Shah", avatar: "vibrent_8", role: "Care coordinator", organization: "Alder Community Health", audience: "clinic", readiness: "Available for an introductory session", detail: "Coordinates equipment handoff across weekday shifts. Wants to see how staff confirm a kit is ready." },
+  { id: "ines", name: "Ines Silva", avatar: "vibrent_9", role: "Clinic service manager", organization: "Meadow Practice", audience: "clinic", readiness: "Can review a setup prototype", detail: "Maintains training materials for new staff. Can compare instructions in a short walkthrough." },
+  { id: "jules", name: "Jules Hart", avatar: "vibrent_10", role: "Home equipment user", organization: "Independent participant", audience: "home", readiness: "Available for a setup walkthrough", detail: "Has experience setting up unfamiliar equipment at home. Prefers plain-language instructions." },
+  { id: "noor", name: "Noor Ellis", avatar: "vibrent_11", role: "Purchasing lead", organization: "Mereway Group", audience: "purchasing", readiness: "Available to review a pilot offer", detail: "Compares vendor terms and support plans. Can review costs and the steps needed to start or end a trial." },
 ] as const
 export type CandidateId = (typeof candidates)[number]["id"]
 

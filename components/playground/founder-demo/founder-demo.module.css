@@ -535,12 +535,23 @@
 .dayAgenda { min-width: 0; }
 .dayAgenda h3 { display: flex; align-items: center; min-height: 24px; font-size: .8125rem; }
 .dayAgenda > p { margin-top: 12px; color: var(--muted); font-size: .75rem; }
-.dayAgenda li { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: start; gap: 8px; margin-top: 6px; }
-.dayAgenda li > time { padding-top: 8px; color: var(--muted); font-size: .75rem; font-variant-numeric: tabular-nums; }
-.dayAgenda a { display: grid; align-content: center; gap: 2px; min-height: 44px; padding: 4px 0 4px 8px; border-left: 3px solid var(--accent); }
+.dayAgenda ul { max-height: 224px; padding: 3px; overflow-y: auto; scrollbar-width: thin; }
+.dayAgenda li + li { margin-top: 6px; }
+.dayAgenda a {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 4px;
+  border-radius: 8px;
+}
+.dayAgenda a:focus-visible { outline-offset: -2px; }
 .dayAgenda a:hover { background-color: var(--subtle); }
-.dayAgenda a strong { font-size: .75rem; line-height: 1.35; }
-.dayAgenda a small { color: var(--muted); font-size: .6875rem; line-height: 1.4; }
+.dayAgenda a strong { display: block; font-size: .75rem; line-height: 1.35; }
+.dayAgenda a small, .dayAgenda time { display: block; margin-top: 2px; color: var(--muted); font-size: .6875rem; line-height: 1.4; }
+.dayAgenda time { font-variant-numeric: tabular-nums; }
+.dayAgenda a > svg { margin-top: 2px; color: var(--accent); }
 
 .evidenceRow + .evidenceRow,
 .marketFeed > li + li,
