@@ -2,32 +2,41 @@
 
 import { useState, type FormEvent } from "react"
 import Link from "next/link"
-import { ArrowLeft, BriefcaseBusiness, ClipboardCheck, Eye, EyeOff } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { ArrowLeft, Eye, EyeOff, Flag, ScanSearch } from "lucide-react"
 import { workspaceHome, type Workspace } from "@/lib/playground/routes"
 import { PlaygroundBrand } from "./brand"
 import styles from "./auth-preview.module.css"
 
 const workspaceOptions = [
-  { role: "founder", label: "Founder", icon: BriefcaseBusiness },
-  { role: "tester", label: "Tester", icon: ClipboardCheck },
+  { role: "founder", label: "Founder", icon: Flag },
+  { role: "tester", label: "Tester", icon: ScanSearch },
 ] as const
+
+const validationHeadlines = {
+  founder: ["Validate your product", "with real feedback."],
+  tester: ["Test real products.", "Share what you find."],
+} as const
 
 export function AuthPreview({ mode, initialWorkspace, returnPath }: {
   mode: "signin" | "signup"
   initialWorkspace: Workspace
   returnPath: string | null
 }) {
+  const router = useRouter()
   const signup = mode === "signup"
   const [workspace, setWorkspace] = useState(initialWorkspace)
   const [visiblePassword, setVisiblePassword] = useState(false)
   const [notice, setNotice] = useState("")
+  const [headline, closingLine] = validationHeadlines[workspace]
   const homeHref = workspaceHome[workspace]
   const otherMode = new URLSearchParams({ mode: signup ? "signin" : "signup", workspace })
   if (workspace === initialWorkspace && returnPath) otherMode.set("next", returnPath)
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setNotice(signup ? "This preview does not create an account." : "This preview does not sign you in.")
+    event.currentTarget.reset()
+    router.push("/founder")
   }
 
   return (
@@ -35,20 +44,20 @@ export function AuthPreview({ mode, initialWorkspace, returnPath }: {
       <div className={styles.shell}>
         <Link href={homeHref} className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> Back to workspace</Link>
         <div className={styles.card}>
-          <div className={styles.art} aria-hidden="true">
-            <p>See your product<br />from a new angle.</p>
+          <div className={styles.art}>
+            <p>{headline}<br />{closingLine}</p>
           </div>
           <section className={styles.content} aria-labelledby="auth-title">
             <div className={styles.identity}><PlaygroundBrand href={homeHref} /></div>
             <h1 id="auth-title">{signup ? "Create your account" : "Welcome back"}</h1>
-            <p className={styles.description}>{signup ? "Get started with Playground." : "Sign in to your Playground workspace."}</p>
+            <p className={styles.description}>Use a sample email and password to enter the founder demo.</p>
             <fieldset className={styles.workspace}>
               <legend className="sr-only">Workspace</legend>
               <div className={styles.workspaceOptions}>
                 {workspaceOptions.map(({ role, label, icon: Icon }) => (
                   <label key={role}>
                     <input className="sr-only" type="radio" name="workspace" value={role} checked={workspace === role} onChange={() => setWorkspace(role)} />
-                    <Icon size={16} aria-hidden="true" />
+                    <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
                     {label}
                   </label>
                 ))}
@@ -64,7 +73,7 @@ export function AuthPreview({ mode, initialWorkspace, returnPath }: {
                   {visiblePassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
-              <button type="submit" className={styles.primary}>{signup ? "Create account" : "Sign in"}</button>
+              <button type="submit" className={styles.primary}>{signup ? "Open founder demo" : "Sign in"}</button>
             </form>
             <div className={styles.divider}><span>or</span></div>
             <button className={styles.google} type="button" onClick={() => setNotice("Google sign-in is not connected in this preview.")}>

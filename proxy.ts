@@ -4,10 +4,13 @@ import { getRole, homePathForRole } from "@/lib/auth"
 import { safeReturnPath, signInHref } from "@/lib/playground/routes"
 import { getSupabaseEnv, isSupabaseConfigured } from "@/lib/supabase/config"
 
-const LOGIN_PATH = "/login"
 const LEGACY_LOGIN_PATH = "/student/login"
 
 export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname
+  // The founder demo and its email entry do not use a real account.
+  if (path === "/founder" || path === "/login") return NextResponse.next()
+
   // Until Supabase keys are configured, the auth layer is a no-op so the rest
   // of the app keeps working locally.
   if (!isSupabaseConfigured()) {
@@ -34,9 +37,8 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const path = request.nextUrl.pathname
   const role = getRole(user)
-  const isLoginPage = path === LOGIN_PATH || path === LEGACY_LOGIN_PATH
+  const isLoginPage = path === LEGACY_LOGIN_PATH
   const isStudentArea = path.startsWith("/student/") && !isLoginPage
   const isRecruiterArea = path.startsWith("/recruiter/")
 

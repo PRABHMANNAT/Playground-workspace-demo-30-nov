@@ -60,9 +60,9 @@
   width: min(100%, 288px);
   margin-inline: auto;
   padding: 4px;
-  border: 1px solid #d7d4cf;
+  border: 1px solid #c7d5e6;
   border-radius: 999px;
-  background: #eeedea;
+  background: #e9f0f8;
 }
 .workspaceOptions label {
   display: flex;
@@ -72,15 +72,15 @@
   min-height: 44px;
   padding-inline: 8px;
   border-radius: 999px;
-  color: #474644;
+  color: #38516b;
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
 }
-.workspaceOptions label:hover { background: #e1dfdb; }
-.workspaceOptions label:has(input:checked) { background: #000; color: #fff; }
+.workspaceOptions label:hover { background: #dae6f3; }
+.workspaceOptions label:has(input:checked) { background: #182c44; color: #fff; }
 .workspaceOptions label:has(input:focus-visible) { outline: 2px solid #2d5d92; outline-offset: 2px; }
 .workspaceOptions svg { flex: none; }
 .form { display: grid; gap: 8px; margin-top: 12px; }

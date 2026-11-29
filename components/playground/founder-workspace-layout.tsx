@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { PlaygroundWorkspace } from "@/components/playground/workspace-shell"
+import { PlaygroundWorkspace } from "./workspace-shell"
 import { getWorkspaceSession } from "@/lib/playground/session"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 
