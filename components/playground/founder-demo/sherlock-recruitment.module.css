@@ -70,7 +70,10 @@
 }
 
 @media (min-width: 761px) {
-  .layout { height: max(440px, calc(100dvh - 252px)); }
+  .layout { flex: 1; min-height: 0; gap: 0; }
+  .chat, .preview { border-radius: 0; }
+  .preview { border-left: 0; }
+  .instrument { overflow-y: auto; max-height: 60%; }
   .chat, .preview { display: flex; flex-direction: column; min-height: 0; }
   .chatHead, .composer, .windowBar, .instrument, .searchHistory { flex: none; }
   .transcript, .matchArea { flex: 1; min-height: 0; max-height: none; overflow-y: auto; }

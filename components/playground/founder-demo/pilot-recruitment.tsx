@@ -9,7 +9,7 @@ import { pilotStages, productMetrics, stageFor, type PilotStage } from "@/lib/pl
 import { audiences, candidates, type CandidateId } from "@/lib/playground/founder-demo-fixtures"
 import { founderDemoRoutes as routes } from "@/lib/playground/routes"
 import { SherlockRecruitment } from "./sherlock-recruitment"
-import { EmptyState, FilterButtons, PageHeading, SectionHeading } from "./ui"
+import { EmptyState, FilterButtons, SectionHeading } from "./ui"
 import { useFounderDemo } from "./workspace"
 import styles from "./founder-demo.module.css"
 
@@ -30,7 +30,6 @@ function PilotWorkspace({ requested }: { requested: string | null }) {
   const [view, setView] = useState<"search" | "directory">(requested ? "directory" : "search")
   return (
     <>
-      <PageHeading title="Pilot recruitment" description="Find testers and specialists for your next pilot with Sherlock." scenery="winter" />
 
       <FilterButtons label="Recruitment view" options={[{ id: "search", label: "Sherlock search" }, { id: "directory", label: "Pilot pipeline" }]} active={view} select={setView} />
       {view === "search" ? <SherlockRecruitment /> : <PilotDirectory requested={requested} />}

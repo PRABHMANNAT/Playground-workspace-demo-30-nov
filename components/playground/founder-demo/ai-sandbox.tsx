@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { ArrowRight, FlaskConical, MessageSquareQuote, Plus } from "lucide-react"
 import { campaignHref, shortDate, simulationHref, type SimulationRun } from "@/lib/playground/founder-demo"
 import { audiences, personas, reactions, scenarios, type PersonaId, type ScenarioId } from "@/lib/playground/founder-demo-fixtures"
-import { EmptyState, PageHeading, SectionHeading } from "./ui"
+import { EmptyState, SectionHeading } from "./ui"
 import { useFounderDemo } from "./workspace"
 import { WorkspaceViews } from "./workspace-views"
 import styles from "./founder-demo.module.css"
@@ -59,9 +59,8 @@ export function AISandbox() {
 
   return (
     <>
-      <PageHeading title="Sherlock Sandbox" description="Test a product assumption with a simulated customer." scenery="wildflowers" />
       <WorkspaceViews />
-      <div className={styles.twoColumn}>
+      <div className={styles.sandboxStudio}>
         <section className={styles.panel} aria-label="Simulation setup">
           <SectionHeading title="Simulation setup" description="Scripted reactions vary by persona and scenario." />
           <form className={styles.form} onSubmit={simulate}>
@@ -114,25 +113,24 @@ export function AISandbox() {
               )}
             </div>
           ) : <EmptyState title="No simulation yet" description="Choose a persona and run an assumption to see a scripted reaction." icon={MessageSquareQuote} />}
+          {!!product.runs.length && (
+            <section aria-label="Recent simulations">
+              <SectionHeading title="Recent simulations" description="Runs are saved to Evidence for this product." />
+              <ul className={styles.selectList}>
+                {product.runs.slice(0, 6).map((item) => (
+                  <li key={item.id}>
+                    <Link href={simulationHref(item.id)} aria-current={run?.id === item.id ? "true" : undefined} scroll={false}>
+                      <span className={styles.iconTile}><FlaskConical size={16} aria-hidden="true" /></span>
+                      <span><strong>{scenarios[item.scenario].title}</strong><small>{personas[item.persona].label}</small></span>
+                      <time dateTime={item.at}>{shortDate(item.at)}</time>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </section>
       </div>
-
-      {!!product.runs.length && (
-        <section className={styles.panel} aria-label="Recent simulations">
-          <SectionHeading title="Recent simulations" description="Runs are saved to Evidence for this product." />
-          <ul className={styles.selectList}>
-            {product.runs.slice(0, 6).map((item) => (
-              <li key={item.id}>
-                <Link href={simulationHref(item.id)} aria-current={run?.id === item.id ? "true" : undefined} scroll={false}>
-                  <span className={styles.iconTile}><FlaskConical size={16} aria-hidden="true" /></span>
-                  <span><strong>{scenarios[item.scenario].title}</strong><small>{personas[item.persona].label}</small></span>
-                  <time dateTime={item.at}>{shortDate(item.at)}</time>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </>
   )
 }

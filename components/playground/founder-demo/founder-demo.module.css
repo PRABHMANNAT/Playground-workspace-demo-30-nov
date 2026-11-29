@@ -882,8 +882,26 @@
   .dialog.dialog { animation: none; }
 }
 
-@media (min-width: 941px) {
-  .frame[data-pilots] { max-width: none; column-gap: 16px; padding-right: 16px; }
-  .frame[data-pilots] .content { max-width: none; gap: 12px; padding-block: 12px 16px; }
-  .frame[data-pilots] .pageHeading { min-height: 76px; }
+
+.studioTitle { font: 640 clamp(1.05rem, 2vw, 1.45rem)/1.2 var(--display); }
+.sandboxStudio { display: grid; gap: 12px; }
+@media (min-width: 761px) {
+  .frame[data-studio] { max-width: none; column-gap: 0; padding-right: 0; }
+  .frame[data-studio] .body { display: flex; flex-direction: column; height: 100dvh; min-height: 0; }
+  .frame[data-studio] .toolbar { flex: none; min-height: 48px; padding: 2px 16px; }
+  .frame[data-studio] .main { flex: 1; min-height: 0; }
+  .frame[data-studio] .content { display: flex; flex-direction: column; width: 100%; height: 100%; max-width: none; padding: 0; gap: 0; overflow: auto; }
+  .frame[data-studio] .content > :is(.views,.filters) { flex: none; padding-inline: 12px; }
+  .frame[data-studio] .sidebar { margin-right: 4px; }
+  .sandboxStudio { flex: 1; min-height: 0; grid-template-columns: minmax(260px,1fr) minmax(0,2fr); gap: 0; }
+  .sandboxStudio > .panel { min-height: 0; overflow: auto; border-radius: 0; }
+  .sandboxStudio > .panel + .panel { border-left: 0; }
+}
+@media (min-width: 761px) and (max-width: 940px) {
+  .frame[data-studio] .body { height: calc(100dvh - 57px); }
+}
+@media (max-width: 760px) {
+  .frame[data-studio] .toolbar { flex-wrap: wrap; gap: 8px; padding-block: 8px; }
+  .frame[data-studio] .selectWrap select { max-width: 100%; }
+  .sandboxStudio { grid-template-columns: minmax(0,1fr); }
 }

@@ -33,6 +33,7 @@ export function useFounderDemo() {
 
 export function FounderDemoWorkspace({ children }: { children: ReactNode }) {
   const pathname = usePathname()
+  const studio = pathname === founderDemoRoutes.pilots || pathname === founderDemoRoutes.sandbox
   const dashboard = pathname === founderDemoRoutes.dashboard
   const [menuOpen, setMenuOpen] = useState(false)
   const [state, dispatch] = useReducer(demoReducer, initialDemoState)
@@ -61,7 +62,7 @@ export function FounderDemoWorkspace({ children }: { children: ReactNode }) {
     <FounderDemoContext.Provider value={{ state, product, dispatch }}>
       <div className={`pg-app ${styles.workspace}`}>
         <a href="#founder-demo-main" className="pg-skip">Skip to content</a>
-        <div className={styles.frame} data-pilots={pathname === founderDemoRoutes.pilots || undefined}>
+        <div className={styles.frame} data-studio={studio || undefined}>
           <aside className={styles.sidebar} aria-label="Playground workspace">
             <div className={styles.brandRow}>
               <Link href={founderDemoRoutes.dashboard} className={styles.compactBrand} aria-label="Playground home">
@@ -97,7 +98,7 @@ export function FounderDemoWorkspace({ children }: { children: ReactNode }) {
 
           <div className={styles.body}>
             {!dashboard && <header className={styles.toolbar}>
-              <p className={styles.demoIndicator}><span aria-hidden="true" />Swasth MedTech</p>
+              {studio ? <h1 className={styles.studioTitle}>{pathname === founderDemoRoutes.pilots ? "Pilot recruitment" : "Sherlock Sandbox"}</h1> : <p className={styles.demoIndicator}><span aria-hidden="true" />Swasth MedTech</p>}
               <div className={styles.productPicker}>
                 <label htmlFor="demo-active-product">Product</label>
                 <div className={styles.selectWrap}>
