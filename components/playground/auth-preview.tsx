@@ -14,8 +14,8 @@ const workspaceOptions = [
 ] as const
 
 const validationHeadlines = {
-  founder: ["Validate your product", "with real feedback."],
-  tester: ["Test real products.", "Share what you find."],
+  founder: "Validate your product.",
+  tester: "Test and share feedback.",
 } as const
 
 export function AuthPreview({ mode, initialWorkspace, returnPath }: {
@@ -28,7 +28,6 @@ export function AuthPreview({ mode, initialWorkspace, returnPath }: {
   const [workspace, setWorkspace] = useState(initialWorkspace)
   const [visiblePassword, setVisiblePassword] = useState(false)
   const [notice, setNotice] = useState("")
-  const [headline, closingLine] = validationHeadlines[workspace]
   const homeHref = workspaceHome[workspace]
   const otherMode = new URLSearchParams({ mode: signup ? "signin" : "signup", workspace })
   if (workspace === initialWorkspace && returnPath) otherMode.set("next", returnPath)
@@ -45,12 +44,12 @@ export function AuthPreview({ mode, initialWorkspace, returnPath }: {
         <Link href={homeHref} className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> Back to workspace</Link>
         <div className={styles.card}>
           <div className={styles.art}>
-            <p>{headline}<br />{closingLine}</p>
+            <p>{validationHeadlines[workspace]}</p>
           </div>
           <section className={styles.content} aria-labelledby="auth-title">
             <div className={styles.identity}><PlaygroundBrand href={homeHref} /></div>
-            <h1 id="auth-title">{signup ? "Create your account" : "Welcome back"}</h1>
-            <p className={styles.description}>Use a sample email and password to enter the founder demo.</p>
+            <h1 id="auth-title">{signup ? "Create your account" : "Sign in"}</h1>
+            <p className={styles.description}>Use demo credentials.</p>
             <fieldset className={styles.workspace}>
               <legend className="sr-only">Workspace</legend>
               <div className={styles.workspaceOptions}>
