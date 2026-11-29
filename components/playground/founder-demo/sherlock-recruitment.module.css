@@ -1,8 +1,8 @@
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, .94fr);
-  align-items: start;
-  gap: 20px;
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
+  align-items: stretch;
+  gap: 12px;
 }
 .chat, .preview {
   min-width: 0;
@@ -67,4 +67,11 @@
   .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .transcript { min-height: 112px; max-height: 300px; padding: 16px; }
   .chatHead, .composer, .windowBar, .instrument, .matchArea { padding-inline: 16px; }
+}
+
+@media (min-width: 761px) {
+  .layout { height: max(440px, calc(100dvh - 252px)); }
+  .chat, .preview { display: flex; flex-direction: column; min-height: 0; }
+  .chatHead, .composer, .windowBar, .instrument, .searchHistory { flex: none; }
+  .transcript, .matchArea { flex: 1; min-height: 0; max-height: none; overflow-y: auto; }
 }

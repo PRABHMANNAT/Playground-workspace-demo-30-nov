@@ -61,7 +61,7 @@ export function FounderDemoWorkspace({ children }: { children: ReactNode }) {
     <FounderDemoContext.Provider value={{ state, product, dispatch }}>
       <div className={`pg-app ${styles.workspace}`}>
         <a href="#founder-demo-main" className="pg-skip">Skip to content</a>
-        <div className={styles.frame}>
+        <div className={styles.frame} data-pilots={pathname === founderDemoRoutes.pilots || undefined}>
           <aside className={styles.sidebar} aria-label="Playground workspace">
             <div className={styles.brandRow}>
               <Link href={founderDemoRoutes.dashboard} className={styles.compactBrand} aria-label="Playground home">

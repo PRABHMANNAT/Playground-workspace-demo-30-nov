@@ -881,3 +881,9 @@
   .workspace *, .dialog * { transition: none; }
   .dialog.dialog { animation: none; }
 }
+
+@media (min-width: 941px) {
+  .frame[data-pilots] { max-width: none; column-gap: 16px; padding-right: 16px; }
+  .frame[data-pilots] .content { max-width: none; gap: 12px; padding-block: 12px 16px; }
+  .frame[data-pilots] .pageHeading { min-height: 76px; }
+}
