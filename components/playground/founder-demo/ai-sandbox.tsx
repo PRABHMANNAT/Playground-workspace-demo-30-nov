@@ -3,11 +3,12 @@
 import { useState, type FormEvent } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { ArrowRight, FlaskConical, MessageSquareQuote, Plus } from "lucide-react"
+import { ArrowRight, FlaskConical, Plus } from "lucide-react"
 import { campaignHref, shortDate, simulationHref, type SimulationRun } from "@/lib/playground/founder-demo"
-import { audiences, personas, reactions, scenarios, type PersonaId, type ScenarioId } from "@/lib/playground/founder-demo-fixtures"
-import { EmptyState, SectionHeading } from "./ui"
+import { audiences, personas, scenarios, type PersonaId, type ScenarioId } from "@/lib/playground/founder-demo-fixtures"
+import { SectionHeading } from "./ui"
 import { useFounderDemo } from "./workspace"
+import { SimulationTheatre } from "./simulation-theatre"
 import { WorkspaceViews } from "./workspace-views"
 import styles from "./founder-demo.module.css"
 
@@ -21,7 +22,7 @@ export function AISandbox() {
   const [assumption, setAssumption] = useState(product.runs[0]?.assumption ?? "")
   const [error, setError] = useState("")
   const run = product.runs.find(({ id }) => id === selectedId) ?? product.runs[0]
-  const result = run && reactions[run.scenario][run.persona]
+  const [playingId, setPlayingId] = useState("")
   const draft = run && product.campaigns.find(({ sourceRunId }) => sourceRunId === run.id)
   const example = product.id === "home-monitoring-kit"
     ? scenarios[scenario].assumption
@@ -35,6 +36,7 @@ export function AISandbox() {
       return
     }
     const entry: SimulationRun = { id: crypto.randomUUID(), at: new Date().toISOString(), assumption: text, persona, scenario }
+    setPlayingId(entry.id)
     dispatch({ type: "save-run", productId: product.id, run: entry })
     router.replace(simulationHref(entry.id), { scroll: false })
     setError("")
@@ -90,29 +92,15 @@ export function AISandbox() {
         </section>
 
         <section className={styles.panel} aria-label="Simulated reaction">
-          <SectionHeading title="Simulated reaction" />
-          {run && result ? (
-            <div className={styles.simulationResult} aria-live="polite">
-              <div className={styles.quoteBlock}>
-                <div className={styles.quoteHeader}>
-                  <span className={styles.iconTile}><MessageSquareQuote size={18} aria-hidden="true" /></span>
-                  <div><p className={styles.rowMeta}>{scenarios[run.scenario].title}</p><h3>{personas[run.persona].label}</h3></div>
-                  <span className={styles.status} data-tint="blue">{result.verdict}</span>
-                </div>
-                <blockquote>“{result.quote}”</blockquote>
-              </div>
-              <dl className={styles.factList}>
-                <div><dt>Assumption tested</dt><dd>{run.assumption}</dd></div>
-                <div><dt>Friction to investigate</dt><dd>{result.friction}</dd></div>
-                <div><dt>Suggested next test</dt><dd>{scenarios[run.scenario].nextTest}</dd></div>
-              </dl>
+          <SimulationTheatre key={run?.id ?? "setup"} run={run} animate={Boolean(run && playingId === run.id)} persona={persona} scenario={scenario} assumption={assumption} />
+          {run && <div>
               {draft ? (
                 <Link href={campaignHref(draft.id)} className={styles.primary}>Open linked campaign <ArrowRight size={16} aria-hidden="true" /></Link>
               ) : (
                 <button type="button" className={styles.primary} onClick={createCampaign}><Plus size={17} aria-hidden="true" /> Create campaign draft</button>
               )}
             </div>
-          ) : <EmptyState title="No simulation yet" description="Choose a persona and run an assumption to see a scripted reaction." icon={MessageSquareQuote} />}
+          }
           {!!product.runs.length && (
             <section aria-label="Recent simulations">
               <SectionHeading title="Recent simulations" description="Runs are saved to Evidence for this product." />

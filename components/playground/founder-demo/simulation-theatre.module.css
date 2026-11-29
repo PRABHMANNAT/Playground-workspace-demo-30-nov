@@ -1,0 +1,26 @@
+.theatre { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; flex: none; }
+.theatre header,.theatre footer,.person { display: flex; align-items: center; gap: 8px; }
+.theatre header,.theatre footer { padding: 12px 16px; background: var(--surface); }
+.theatre h2 { font: 650 1.2rem/1.2 var(--display); }
+.theatre button { display: flex; align-items: center; gap: 4px; margin-left: auto; min-height: 32px; color: var(--accent); font-size: .8rem; }
+.theatre button:disabled { opacity: .55; }
+.board { position: relative; display: grid; padding: clamp(16px,3vw,44px); background-color: var(--paper); background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 15px 15px; }
+.board article { width: min(78%,460px); padding: 14px 18px; border-radius: 5px; color: #243533; overflow-wrap: anywhere; box-shadow: 0 3px 6px #17291f12; }
+.board small { display: block; font-size: .75rem; font-weight: 650; margin-bottom: 4px; }
+.board p,.board blockquote,.board strong { font-size: .875rem; line-height: 1.45; }
+.note { background: #f9e8a6; transform: rotate(-1deg); }
+.customer { justify-self: center; background: #dcebf2; }
+.person { margin-bottom: 8px; }
+.test { justify-self: end; background: #dcebd9; transform: rotate(.7deg); }
+.arrow { margin: 3px 0 3px 30%; color: var(--muted); }
+.customer + .arrow { margin-left: 63%; }
+.theatre footer { justify-content: space-between; border-top: 1px solid var(--line); font-size: .75rem; color: var(--muted); }
+.cursor { display: flex; align-items: center; gap: 3px; position: absolute; top: 18%; left: 47%; padding: 4px 8px; border-radius: 6px; background: #245b85; color: white; font-size: .72rem; pointer-events: none; }
+.board[data-step="1"] .cursor { top: 49%; left: 65%; }
+.board[data-step="2"] .cursor { top: 80%; left: 76%; }
+@media (prefers-reduced-motion: no-preference) {
+ .cursor { transition: top .55s ease, left .55s ease; }
+ .board[data-step="1"] blockquote,.board[data-step="2"] .test strong { animation: reveal .35s ease-out; }
+ @keyframes reveal { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+}
+@media(max-width:480px) { .board article { width: 91%; } }
