@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 import Link from "next/link"
-import { ArrowRight, ArrowUpRight, Box, CalendarDays, ChevronRight, CircleCheck, ClipboardList, LayoutGrid, LogIn, Newspaper, Scale, ScanSearch, Stethoscope, Truck, UsersRound, Video } from "lucide-react"
+import { ArrowRight, ArrowUpRight, Box, CalendarDays, ChevronRight, CircleCheck, ClipboardList, Newspaper, Scale, ScanSearch, Stethoscope, Truck, UsersRound, Video } from "lucide-react"
 import { useReducedMotion } from "framer-motion"
 import { SherlockOrb } from "@/components/SherlockOrb"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
-import { PlaygroundMark } from "./brand"
-import { ThemeButton } from "./workspace-shell"
+import { PageHeading } from "./founder-demo/ui"
+import { useFounderDemo } from "./founder-demo/workspace"
 import styles from "./medtech-dashboard.module.css"
 
 const specialists = [
@@ -37,7 +37,6 @@ const times = [
 ] as const
 
 type Specialist = (typeof specialists)[number]
-type Call = { specialist: Specialist; date: string; time: string }
 type Panel = "scan" | "brief" | Specialist
 
 function localDate(date: Date) {
@@ -55,8 +54,8 @@ function PanelHeading({ icon, title, id, detail }: { icon: ReactNode; title: str
 }
 
 export function MedTechDashboard() {
+  const { state: { calls }, dispatch } = useFounderDemo()
   const [panel, setPanel] = useState<Panel | null>(null)
-  const [calls, setCalls] = useState<Call[]>([])
   const [date, setDate] = useState("")
   const [time, setTime] = useState("")
   const [tester, setTester] = useState<(typeof testers)[number]>(testers[0])
@@ -100,129 +99,106 @@ export function MedTechDashboard() {
   function planCall(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!specialist || !date || !time || occupiedTimes.includes(time)) return
-    setCalls((current) => [...current, { specialist, date, time }].sort((a, b) =>
-      (a.date + a.time).localeCompare(b.date + b.time)
-    ))
+    dispatch({ type: "plan-call", call: { specialistRole: specialist.role, date, time } })
     setAnnouncement(`Demo call added with ${specialist.name}.`)
     setPanel(null)
   }
 
   return (
-    <div className={`pg-app ${styles.demo}`}>
-      <a href="#playground-main" className="pg-skip">Skip to content</a>
-      <div className={styles.layout}>
-        <aside className={styles.rail} aria-label="Playground">
-          <Link href="/founder" className={styles.railBrand} aria-label="Playground home"><PlaygroundMark /></Link>
-          <nav aria-label="Founder dashboard">
-            <a href="#playground-main" aria-label="Overview" title="Overview"><LayoutGrid aria-hidden="true" /></a>
-            <a href="#experts" aria-label="Expert connections" title="Expert connections"><UsersRound aria-hidden="true" /></a>
-            <a href="#tester-scans" aria-label="Tester scans" title="Tester scans"><ScanSearch aria-hidden="true" /></a>
-            <a href="#calls" aria-label="Quick calls" title="Quick calls"><CalendarDays aria-hidden="true" /></a>
-            <a href="#news" aria-label="MedTech news and resources" title="MedTech news and resources"><Newspaper aria-hidden="true" /></a>
-          </nav>
-          <div className={styles.railActions}>
-            <ThemeButton />
-            <Link href="/login" aria-label="Demo sign-in" title="Demo sign-in"><LogIn aria-hidden="true" /></Link>
-          </div>
-        </aside>
+    <>
+      <PageHeading title="MedTech connections" description="Review sample tester profiles, plan expert calls and browse MedTech resources." />
+      <div>
+        <div className={styles.overview}>
+          <section className={styles.panel} aria-labelledby="project-title">
+            <PanelHeading id="project-title" icon={<ClipboardList />} title="Validation project" detail="1 active demo project" />
+            <div className={styles.project}>
+              <div className={styles.projectMeta}><span /> Prototype setup study</div>
+              <h3>Home monitoring kit</h3>
+              <p>Can someone unbox the kit, connect the device and tell when it’s ready?</p>
+            </div>
+            <button type="button" className={styles.textAction} onClick={(event) => openPanel("brief", event.currentTarget)}>
+              Open test brief <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          </section>
 
-        <main className={styles.main} id="playground-main" tabIndex={-1}>
-          <header className={styles.hero}>
-            <p className={styles.eyebrow}>Playground <span aria-hidden="true">/</span> Founder workspace</p>
-            <h1>MedTech dashboard<span>.</span></h1>
-            <p className={styles.intro}>Validate your prototype with testers and the people who can help you build it.</p>
-            <p className={styles.demoLabel}>Demo workspace <span aria-hidden="true">·</span> Sample profiles and calls</p>
-          </header>
+          <section className={styles.panel} id="experts" aria-labelledby="experts-title">
+            <PanelHeading id="experts-title" icon={<UsersRound />} title="Expert connections" detail="Plan an introductory call" />
+            <ul className={styles.expertList}>
+              {specialists.map((expert) => (
+                <li key={expert.role}>
+                  <button type="button" onClick={(event) => openPanel(expert, event.currentTarget)}>
+                    <expert.icon size={16} aria-hidden="true" />
+                    <span><strong>{expert.role}</strong><small>{expert.topic}</small></span>
+                    <ChevronRight size={16} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
 
-          <div className={styles.overview}>
-            <section className={styles.panel} aria-labelledby="project-title">
-              <PanelHeading id="project-title" icon={<ClipboardList />} title="Validation project" detail="1 active demo project" />
-              <div className={styles.project}>
-                <div className={styles.projectMeta}><span /> Prototype setup study</div>
-                <h3>Home monitoring kit</h3>
-                <p>Can someone unbox the kit, connect the device and tell when it’s ready?</p>
-              </div>
-              <button type="button" className={styles.textAction} onClick={(event) => openPanel("brief", event.currentTarget)}>
-                Open test brief <ArrowRight size={16} aria-hidden="true" />
+          <section className={styles.panel} id="tester-scans" aria-labelledby="scans-title">
+            <PanelHeading id="scans-title" icon={<ScanSearch />} title="Tester scans" detail="InGen Sherlock" />
+            <div className={styles.scanPreview}>
+              <span className={styles.initials} aria-hidden="true">PS</span>
+              <div><h3>Priya Shah</h3><p>Clinic device setup</p></div>
+            </div>
+            <p className={styles.panelCopy}>Review a tester’s experience and sample feedback before inviting them to a study.</p>
+            <div className={styles.scanActions}>
+              <button type="button" className={styles.primary} onClick={(event) => openPanel("scan", event.currentTarget)}>
+                <ScanSearch size={16} aria-hidden="true" /> Scan tester profile
               </button>
-            </section>
+              <Link className={styles.textAction} href="/founder/testers">Browse directory <ArrowRight size={16} aria-hidden="true" /></Link>
+            </div>
+          </section>
+        </div>
 
-            <section className={styles.panel} id="experts" aria-labelledby="experts-title">
-              <PanelHeading id="experts-title" icon={<UsersRound />} title="Expert connections" detail="Plan an introductory call" />
-              <ul className={styles.expertList}>
-                {specialists.map((expert) => (
-                  <li key={expert.role}>
-                    <button type="button" onClick={(event) => openPanel(expert, event.currentTarget)}>
-                      <expert.icon size={16} aria-hidden="true" />
-                      <span><strong>{expert.role}</strong><small>{expert.topic}</small></span>
-                      <ChevronRight size={16} aria-hidden="true" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section className={styles.panel} id="tester-scans" aria-labelledby="scans-title">
-              <PanelHeading id="scans-title" icon={<ScanSearch />} title="Tester scans" detail="InGen Sherlock" />
-              <div className={styles.scanPreview}>
-                <span className={styles.initials} aria-hidden="true">PS</span>
-                <div><h3>Priya Shah</h3><p>Clinic device setup</p></div>
-              </div>
-              <p className={styles.panelCopy}>Review a tester’s experience and sample feedback before inviting them to a study.</p>
-              <div className={styles.scanActions}>
-                <button type="button" className={styles.primary} onClick={(event) => openPanel("scan", event.currentTarget)}>
-                  <ScanSearch size={16} aria-hidden="true" /> Scan tester profile
-                </button>
-                <Link className={styles.textAction} href="/founder/testers">Browse directory <ArrowRight size={16} aria-hidden="true" /></Link>
-              </div>
-            </section>
-          </div>
-
-          <div className={styles.details}>
-            <section className={styles.panel} id="calls" aria-labelledby="calls-title">
-              <PanelHeading id="calls-title" icon={<CalendarDays />} title="Quick calls" detail={calls.length ? `${calls.length} planned in this demo` : "Your demo agenda"} />
-              <p className="sr-only" role="status">{announcement}</p>
-              {calls.length ? (
-                <ul className={styles.callList}>
-                  {calls.map((call) => (
+        <div className={styles.details}>
+          <section className={styles.panel} id="calls" aria-labelledby="calls-title">
+            <PanelHeading id="calls-title" icon={<CalendarDays />} title="Quick calls" detail={calls.length ? `${calls.length} planned in this demo` : "Your demo agenda"} />
+            <p className="sr-only" role="status">{announcement}</p>
+            {calls.length ? (
+              <ul className={styles.callList}>
+                {calls.map((call) => {
+                  const name = specialists.find(({ role }) => role === call.specialistRole)?.name ?? call.specialistRole
+                  return (
                     <li key={call.date + call.time}>
                       <time dateTime={`${call.date}T${call.time}`}>
                         {new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(new Date(`${call.date}T00:00:00`))}
                         <small>{times.find((slot) => slot.value === call.time)?.label}</small>
                       </time>
-                      <div><strong>{call.specialist.name}</strong><small>{call.specialist.role} · 15 min</small></div>
-                      <button type="button" aria-label={`Remove call with ${call.specialist.name}`} onClick={() => {
-                        setCalls((current) => current.filter((item) => item !== call))
-                        setAnnouncement(`Demo call removed with ${call.specialist.name}.`)
+                      <div><strong>{name}</strong><small>{call.specialistRole} · 15 min</small></div>
+                      <button type="button" aria-label={`Remove call with ${name}`} onClick={() => {
+                        dispatch({ type: "remove-call", date: call.date, time: call.time })
+                        setAnnouncement(`Demo call removed with ${name}.`)
                       }}>Remove</button>
                     </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className={styles.emptyAgenda}>
-                  <Video size={20} aria-hidden="true" />
-                  <div><h3>No calls planned</h3><p>Choose a specialist to add a 15-minute call to this agenda.</p></div>
-                </div>
-              )}
-              <a className={styles.textAction} href="#experts">View specialists <ArrowRight size={16} aria-hidden="true" /></a>
-            </section>
-
-            <section className={styles.panel} id="news" aria-labelledby="news-title">
-              <PanelHeading id="news-title" icon={<Newspaper />} title="MedTech news & resources" detail="FDA watchlist" />
-              <ul className={styles.newsList}>
-                {articles.map(({ category, title, href }) => (
-                  <li key={title}>
-                    <a href={href} target="_blank" rel="noreferrer">
-                      <span><small>{category} <span aria-hidden="true">·</span> FDA</small><strong>{title}</strong></span>
-                      <ArrowUpRight size={16} aria-hidden="true" />
-                      <span className="sr-only"> (opens in a new tab)</span>
-                    </a>
-                  </li>
-                ))}
+                  )
+                })}
               </ul>
-            </section>
-          </div>
-        </main>
+            ) : (
+              <div className={styles.emptyAgenda}>
+                <Video size={20} aria-hidden="true" />
+                <div><h3>No calls planned</h3><p>Choose a specialist to add a 15-minute call to this agenda.</p></div>
+              </div>
+            )}
+            <a className={styles.textAction} href="#experts">View specialists <ArrowRight size={16} aria-hidden="true" /></a>
+          </section>
+
+          <section className={styles.panel} id="news" aria-labelledby="news-title">
+            <PanelHeading id="news-title" icon={<Newspaper />} title="MedTech news & resources" detail="FDA watchlist" />
+            <ul className={styles.newsList}>
+              {articles.map(({ category, title, href }) => (
+                <li key={title}>
+                  <a href={href} target="_blank" rel="noreferrer">
+                    <span><small>{category} <span aria-hidden="true">·</span> FDA</small><strong>{title}</strong></span>
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
       </div>
 
       <Dialog open={panel !== null} onOpenChange={(open) => { if (!open) setPanel(null) }}>
@@ -308,6 +284,6 @@ export function MedTechDashboard() {
           </DialogContent>
         )}
       </Dialog>
-    </div>
+    </>
   )
 }

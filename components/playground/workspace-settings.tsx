@@ -1,24 +1,9 @@
 import Link from "next/link"
 import { ArrowRight, LogOut } from "lucide-react"
-import { redirect } from "next/navigation"
-import { clearLocalDemoSession } from "@/lib/playground/local-demo"
+import { signOutOfPlayground } from "@/app/login/actions"
 import { getWorkspaceSession } from "@/lib/playground/session"
 import { signInHref, type Workspace } from "@/lib/playground/routes"
-import { isSupabaseConfigured } from "@/lib/supabase/config"
-import { createClient } from "@/lib/supabase/server"
 import { AppearanceSettings } from "./appearance-settings"
-
-async function signOut() {
-  "use server"
-
-  await clearLocalDemoSession()
-  if (isSupabaseConfigured()) {
-    const client = await createClient()
-    const { error } = await client.auth.signOut({ scope: "local" })
-    if (error) throw new Error("Could not sign out. Please try again.")
-  }
-  redirect("/login")
-}
 
 export async function WorkspaceSettings({ workspace }: { workspace: Workspace }) {
   const session = await getWorkspaceSession()
@@ -34,10 +19,10 @@ export async function WorkspaceSettings({ workspace }: { workspace: Workspace })
         <div>
           <h2 id="account-title">Account</h2>
           <p>{session ? session.email ?? "Signed in" : "Sign in to access your account."}</p>
-          {session?.kind === "demo" && <p className="pg-fine">Local demo session</p>}
+          {session?.kind === "demo" && <p className="pg-fine">Demo session</p>}
         </div>
         {session ? (
-          <form action={signOut}>
+          <form action={signOutOfPlayground}>
             <button className="pg-button pg-button-secondary" type="submit">Sign out <LogOut size={16} aria-hidden="true" /></button>
           </form>
         ) : (

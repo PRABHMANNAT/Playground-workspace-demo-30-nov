@@ -1,9 +1,9 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useActionState, useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { ArrowLeft, Eye, EyeOff, Flag, ScanSearch } from "lucide-react"
+import { signInToPlayground } from "@/app/login/actions"
 import { workspaceHome, type Workspace } from "@/lib/playground/routes"
 import { PlaygroundBrand } from "./brand"
 import styles from "./auth-preview.module.css"
@@ -18,37 +18,32 @@ const validationHeadlines = {
   tester: "Test and share feedback.",
 } as const
 
-export function AuthPreview({ mode, initialWorkspace, returnPath }: {
+export function AuthPreview({ mode, initialWorkspace, returnPath, signedInWorkspace }: {
   mode: "signin" | "signup"
   initialWorkspace: Workspace
   returnPath: string | null
+  signedInWorkspace?: Workspace
 }) {
-  const router = useRouter()
   const signup = mode === "signup"
+  const [state, submit, pending] = useActionState(signInToPlayground, { error: "" })
   const [workspace, setWorkspace] = useState(initialWorkspace)
   const [visiblePassword, setVisiblePassword] = useState(false)
   const [notice, setNotice] = useState("")
-  const homeHref = workspaceHome[workspace]
+  const destination = (workspace === initialWorkspace && returnPath) || workspaceHome[workspace]
   const otherMode = new URLSearchParams({ mode: signup ? "signin" : "signup", workspace })
   if (workspace === initialWorkspace && returnPath) otherMode.set("next", returnPath)
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    event.currentTarget.reset()
-    router.push("/founder")
-  }
 
   return (
     <main className={styles.page}>
       <div className={styles.shell}>
-        <Link href={homeHref} className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> Back to workspace</Link>
+        {signedInWorkspace && <Link href={workspaceHome[signedInWorkspace]} className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> Back to workspace</Link>}
         <div className={styles.card}>
           <div className={styles.art}>
             <p>{validationHeadlines[workspace]}</p>
           </div>
           <section className={styles.content} aria-labelledby="auth-title">
-            <div className={styles.identity}><PlaygroundBrand href={homeHref} /></div>
-            <h1 id="auth-title">{signup ? "Create your account" : "Sign in"}</h1>
+            <div className={styles.identity}><PlaygroundBrand href="/" /></div>
+            <h1 id="auth-title">{signup ? "Try the demo" : "Sign in"}</h1>
             <p className={styles.description}>Use demo credentials.</p>
             <fieldset className={styles.workspace}>
               <legend className="sr-only">Workspace</legend>
@@ -62,17 +57,18 @@ export function AuthPreview({ mode, initialWorkspace, returnPath }: {
                 ))}
               </div>
             </fieldset>
-            <form className={styles.form} onSubmit={submit}>
-              {signup && <label htmlFor="auth-name">Full name<input id="auth-name" type="text" autoComplete="name" placeholder="Your name" required /></label>}
-              <label htmlFor="auth-email">Email<input id="auth-email" type="email" autoComplete="username" placeholder="you@example.com" required /></label>
+            <form className={styles.form} action={submit} aria-busy={pending}>
+              <input type="hidden" name="next" value={destination} />
+              <label htmlFor="auth-email">Email<input id="auth-email" name="email" type="email" autoComplete="username" placeholder="you@example.com" maxLength={254} required /></label>
               <label htmlFor="auth-password">Password</label>
               <div className={styles.password}>
-                <input id="auth-password" type={visiblePassword ? "text" : "password"} autoComplete={signup ? "new-password" : "current-password"} placeholder={signup ? "Choose a password" : "Enter your password"} required />
+                <input id="auth-password" name="password" type={visiblePassword ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" maxLength={200} required />
                 <button type="button" aria-label={visiblePassword ? "Hide password" : "Show password"} onClick={() => setVisiblePassword(!visiblePassword)}>
                   {visiblePassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
-              <button type="submit" className={styles.primary}>{signup ? "Open founder demo" : "Sign in"}</button>
+              {state.error && <p className={styles.error} role="alert">{state.error}</p>}
+              <button type="submit" className={styles.primary} disabled={pending}>{pending ? "Signing in…" : signup ? "Open demo" : "Sign in"}</button>
             </form>
             <div className={styles.divider}><span>or</span></div>
             <button className={styles.google} type="button" onClick={() => setNotice("Google sign-in is not connected in this preview.")}>
@@ -84,7 +80,7 @@ export function AuthPreview({ mode, initialWorkspace, returnPath }: {
               </svg>
               {signup ? "Sign up with Google" : "Sign in with Google"}
             </button>
-            <p className={styles.switch}>{signup ? "Already have an account?" : "New to Playground?"} <Link href={`/login?${otherMode}`} scroll={false}>{signup ? "Sign in" : "Sign up"}</Link></p>
+            <p className={styles.switch}>{signup ? "Already have an account?" : "New to Playground?"} <Link href={`/login?${otherMode}`} scroll={false}>{signup ? "Sign in" : "Try the demo"}</Link></p>
             <p className={styles.notice} role="status">{notice}</p>
           </section>
         </div>

@@ -122,6 +122,8 @@
 }
 .primary { margin-top: 4px; background: #000; color: white; }
 .primary:hover { background: #222; }
+.primary:disabled { cursor: wait; opacity: .66; }
+.error { color: #942d25; font-size: .8125rem; }
 .google { border-color: #8798a9; background: #fff; }
 .google:hover { background: #edf3fa; }
 .divider { display: flex; align-items: center; gap: 8px; margin-block: 8px; color: #526170; }

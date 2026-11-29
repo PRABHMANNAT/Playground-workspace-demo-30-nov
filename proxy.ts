@@ -1,20 +1,30 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
 import { getRole, homePathForRole } from "@/lib/auth"
-import { safeReturnPath, signInHref } from "@/lib/playground/routes"
+import { previewSessionCookie, previewWorkspace } from "@/lib/playground/preview-session"
+import { isPlaygroundWorkspacePath, safeReturnPath, signInHref, workspaceForPath } from "@/lib/playground/routes"
 import { getSupabaseEnv, isSupabaseConfigured } from "@/lib/supabase/config"
 
 const LEGACY_LOGIN_PATH = "/student/login"
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname
-  // The founder demo and its email entry do not use a real account.
-  if (path === "/founder" || path === "/login") return NextResponse.next()
+  const isWorkspace = isPlaygroundWorkspacePath(path)
+  const isLoginPage = path === LEGACY_LOGIN_PATH
+  const isStudentArea = /^\/student(?:\/|$)/.test(path) && !isLoginPage
+  const isRecruiterArea = /^\/recruiter(?:\/|$)/.test(path)
+  const isLegacyTool = /^\/(analyse-profile|candidates|chat|compare|interview-pack|interviews|job|job-brief|pm|results|settings\/legacy)(?:\/|$)/.test(path)
+  if (!isWorkspace && !isLoginPage && !isStudentArea && !isRecruiterArea && !isLegacyTool) return NextResponse.next()
 
-  // Until Supabase keys are configured, the auth layer is a no-op so the rest
-  // of the app keeps working locally.
+  const destination = signInHref(workspaceForPath(path), path + request.nextUrl.search)
+  const demoRole = previewWorkspace(request.cookies.get(previewSessionCookie)?.value)
+  if (isWorkspace && demoRole) {
+    return demoRole === workspaceForPath(path)
+      ? NextResponse.next()
+      : NextResponse.redirect(new URL(destination, request.url))
+  }
   if (!isSupabaseConfigured()) {
-    return NextResponse.next()
+    return isLoginPage ? NextResponse.next() : NextResponse.redirect(new URL(destination, request.url))
   }
 
   let response = NextResponse.next({ request })
@@ -38,15 +48,7 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser()
 
   const role = getRole(user)
-  const isLoginPage = path === LEGACY_LOGIN_PATH
-  const isStudentArea = path.startsWith("/student/") && !isLoginPage
-  const isRecruiterArea = path.startsWith("/recruiter/")
-
-  // The Playground preview is public. Existing account data stays behind auth.
-  if ((isStudentArea || isRecruiterArea) && !user) {
-    const next = path + request.nextUrl.search
-    return redirectWithCookies(signInHref(isStudentArea ? "tester" : "founder", next))
-  }
+  if (!user && !isLoginPage) return redirectWithCookies(destination)
 
   if (user && isStudentArea && role === "recruiter") {
     return redirectWithCookies(homePathForRole(role))

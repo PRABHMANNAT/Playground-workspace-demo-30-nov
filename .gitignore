@@ -22,6 +22,7 @@ yarn-error.log*
 
 # vercel
 .vercel
+/lib/playground/.preview-signing-key.json
 
 # typescript
 *.tsbuildinfo
